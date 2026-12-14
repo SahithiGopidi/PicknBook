@@ -19,6 +19,11 @@ public class Testimonial
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
 
+    // Verified booking linkage (optional; set for post-journey/stay reviews)
+    public int? UserId { get; set; }
+    public string? BookingType { get; set; }
+    public string? BookingReference { get; set; }
+
     // Relationship to category
     public long? CategoryId { get; set; }
     public TestimonialCategory? Category { get; set; }

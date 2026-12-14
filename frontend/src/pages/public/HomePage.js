@@ -3252,7 +3252,14 @@ export default function HomePage() {
       }
     };
     loadTestimonials();
-    return () => { isMounted = false; };
+    const handleTestimonialsUpdated = () => {
+      loadTestimonials();
+    };
+    window.addEventListener("testimonialsUpdated", handleTestimonialsUpdated);
+    return () => {
+      isMounted = false;
+      window.removeEventListener("testimonialsUpdated", handleTestimonialsUpdated);
+    };
   }, []);
 
   const scrollingTestimonialItems = useMemo(() => {

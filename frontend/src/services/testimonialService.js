@@ -165,6 +165,14 @@ export async function getPublicTestimonials() {
   return requestJson("/api/testimonials?status=Active", { method: "GET" });
 }
 
+export async function getBookingReviewStatus(bookingType, bookingReference) {
+  const query = new URLSearchParams({
+    bookingType: String(bookingType || "").trim(),
+    bookingReference: String(bookingReference || "").trim(),
+  });
+  return requestJson(`/api/testimonials/review-status?${query.toString()}`, { method: "GET" });
+}
+
 export async function createAdminTestimonial(formDataOrObj) {
   const root = resolvedTestimonialRoot || TESTIMONIAL_CANDIDATES[0];
   let body = formDataOrObj;
@@ -276,6 +284,8 @@ export async function submitPublicTestimonial(formDataOrObj) {
     if (formDataOrObj.rating != null || formDataOrObj.Rating != null) body.append("Rating", String(formDataOrObj.rating != null ? formDataOrObj.rating : formDataOrObj.Rating));
     if (formDataOrObj.comment || formDataOrObj.Comment) body.append("Comment", formDataOrObj.comment || formDataOrObj.Comment);
     if (formDataOrObj.categoryId != null || formDataOrObj.CategoryId != null) body.append("CategoryId", String(formDataOrObj.categoryId != null ? formDataOrObj.categoryId : formDataOrObj.CategoryId));
+    if (formDataOrObj.bookingType || formDataOrObj.BookingType) body.append("BookingType", formDataOrObj.bookingType || formDataOrObj.BookingType);
+    if (formDataOrObj.bookingReference || formDataOrObj.BookingReference) body.append("BookingReference", formDataOrObj.bookingReference || formDataOrObj.BookingReference);
     if (formDataOrObj.image || formDataOrObj.Image) body.append("Image", formDataOrObj.image || formDataOrObj.Image);
   }
 

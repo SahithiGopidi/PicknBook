@@ -569,6 +569,8 @@
 .notification-popover-item.is-unread { background: #f2faf7; }
 .notification-popover-item.is-read { background: #fff; }
 .notification-popover-item strong { font-size: 12px; font-weight: 600; }
+.notification-popover-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+.notification-popover-review-cta { flex-shrink: 0; padding: 2px 7px; border-radius: 999px; background: #fef2f2; color: #b91c1c; font-size: 10px; font-weight: 700; }
 .notification-popover-item.is-unread strong { font-weight: 700; }
 .notification-popover-unread-label { justify-self: start; padding: 1px 4px; color: #087c72 !important; background: #e5f3ef; border-radius: 3px; font-size: 8px !important; font-weight: 800; letter-spacing: 0.4px; line-height: 1.2 !important; }
 .notification-popover-message { display: -webkit-box; overflow: hidden; color: #637577; font-size: 11px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }

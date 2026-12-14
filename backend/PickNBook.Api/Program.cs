@@ -271,6 +271,7 @@ builder.Services.AddScoped<PickNBook.Api.Services.Interfaces.ISrdvWalletAlertSer
 
 // In-App Bell Notification Service DI
 builder.Services.AddScoped<PickNBook.Api.Services.Interfaces.IInAppNotificationService, PickNBook.Api.Services.Implementations.InAppNotificationService>();
+builder.Services.AddScoped<PickNBook.Api.Services.Interfaces.ICompletedBookingReviewService, PickNBook.Api.Services.Implementations.CompletedBookingReviewService>();
 builder.Services.AddScoped<PickNBook.Api.Services.Interfaces.IDailyAdminSummaryService, PickNBook.Api.Services.Implementations.DailyAdminSummaryService>();
 
 builder.Services.AddScoped<IExclusiveOfferSubscriptionService, ExclusiveOfferSubscriptionService>();
@@ -309,6 +310,7 @@ builder.Services.AddScoped<ISecurityCounterService, SecurityCounterService>();
 builder.Services.AddHostedService<SecurityBackgroundService>();
 builder.Services.AddHostedService<PickNBook.Api.Services.Background.HotelCacheWarmerHostedService>();
 builder.Services.AddHostedService<PickNBook.Api.Services.Background.FulfillmentRecoveryWorker>();
+builder.Services.AddHostedService<PickNBook.Api.Services.Background.CompletedTripReviewNotificationHostedService>();
 
 // Database
 
@@ -646,7 +648,11 @@ using (var scope = app.Services.CreateScope())
         "CREATE OR REPLACE VIEW `UserPasskeys` AS SELECT * FROM `user_passkeys`;",
         "ALTER TABLE `hotel_blocked_prices` ADD COLUMN `CancellationPolicyJson` LONGTEXT NULL;",
         "ALTER TABLE `hotel_blocked_prices` ADD COLUMN `LastCancellationDate` DATETIME(6) NULL;",
-        "ALTER TABLE `travelers` ADD COLUMN `PassportExpiryDate` DATETIME(6) NULL;"
+        "ALTER TABLE `travelers` ADD COLUMN `PassportExpiryDate` DATETIME(6) NULL;",
+        "ALTER TABLE `testimonials` ADD COLUMN `UserId` INT NULL;",
+        "ALTER TABLE `testimonials` ADD COLUMN `BookingType` VARCHAR(30) NULL;",
+        "ALTER TABLE `testimonials` ADD COLUMN `BookingReference` VARCHAR(100) NULL;",
+        "CREATE UNIQUE INDEX `IX_testimonials_BookingType_BookingReference` ON `testimonials` (`BookingType`, `BookingReference`);"
     };
     foreach (var sql in alterStatements)
     {

@@ -351,7 +351,67 @@ Refunds are issued to the original payment method.
 
         
         await EnsureSeatMapsAsync(dbContext, cancellationToken);
+        await EnsureTestimonialDefaultsAsync(dbContext, cancellationToken);
 
+    }
+
+    private static async Task EnsureTestimonialDefaultsAsync(AppDbContext dbContext, CancellationToken cancellationToken)
+    {
+        var defaultCategories = new[]
+        {
+            ("Bus Journey", "bus-journey", "Verified reviews from completed bus journeys"),
+            ("Flight Journey", "flight-journey", "Verified reviews from completed flight journeys"),
+            ("Hotel Stay", "hotel-stay", "Verified reviews from completed hotel stays"),
+        };
+
+        var existingCategories = await dbContext.TestimonialCategories
+            .AsNoTracking()
+            .Select(c => new { c.Slug, c.Name })
+            .ToListAsync(cancellationToken);
+
+        bool addedCategory = false;
+        foreach (var (name, slug, description) in defaultCategories)
+        {
+            bool exists = existingCategories.Any(c =>
+                string.Equals(c.Slug, slug, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase));
+
+            if (!exists)
+            {
+                dbContext.TestimonialCategories.Add(new TestimonialCategory
+                {
+                    Name = name,
+                    Slug = slug,
+                    Description = description,
+                    Status = "Active",
+                    CreatedAt = DateTime.UtcNow
+                });
+                addedCategory = true;
+            }
+        }
+
+        if (!await dbContext.TestimonialSettings.AnyAsync(cancellationToken))
+        {
+            dbContext.TestimonialSettings.Add(new TestimonialSetting
+            {
+                ApprovalRequired = false,
+                AllowUserSubmission = true,
+                AllowRating = true,
+                AllowCustomerImage = true,
+                DefaultCategory = "Hotel Stay",
+                FeaturedLimit = 10,
+                DisplayOrderMode = "Latest First",
+                AutoPublish = true,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            });
+            addedCategory = true;
+        }
+
+        if (addedCategory)
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
     }
     
     private static async Task EnsureSeatMapsAsync(AppDbContext dbContext, CancellationToken cancellationToken)

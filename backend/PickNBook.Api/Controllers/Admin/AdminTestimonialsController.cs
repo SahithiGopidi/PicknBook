@@ -56,6 +56,9 @@ public class AdminTestimonialsController : ControllerBase
             Featured = t.Featured,
             CreatedAt = DateTime.SpecifyKind(t.CreatedAt, DateTimeKind.Utc),
             UpdatedAt = t.UpdatedAt.HasValue ? DateTime.SpecifyKind(t.UpdatedAt.Value, DateTimeKind.Utc) : null,
+            UserId = t.UserId,
+            BookingType = t.BookingType,
+            BookingReference = t.BookingReference,
             CategoryId = t.CategoryId,
             Category = t.Category != null ? new TestimonialCategoryResponseDto
             {

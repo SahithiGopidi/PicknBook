@@ -21,6 +21,9 @@ public class TestimonialResponseDto
     public bool Featured { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+    public int? UserId { get; set; }
+    public string? BookingType { get; set; }
+    public string? BookingReference { get; set; }
     public long? CategoryId { get; set; }
     public TestimonialCategoryResponseDto? Category { get; set; }
 }
@@ -51,6 +54,12 @@ public class UpsertTestimonialRequestDto
     public IFormFile? Image { get; set; }
     
     public long? CategoryId { get; set; }
+
+    [MaxLength(30)]
+    public string? BookingType { get; set; }
+
+    [MaxLength(100)]
+    public string? BookingReference { get; set; }
 }
 
 public class TestimonialCategoryResponseDto
@@ -123,4 +132,21 @@ public class UpdateTestimonialStatusDto
     [Required]
     public string Status { get; set; } = "Active";
     public bool Featured { get; set; }
+}
+
+public class BookingReviewSummaryDto
+{
+    public string BookingType { get; set; } = string.Empty;
+    public string BookingReference { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string? Destination { get; set; }
+    public DateTime CompletedAtUtc { get; set; }
+}
+
+public class BookingReviewStatusResponseDto
+{
+    public bool Eligible { get; set; }
+    public bool AlreadyReviewed { get; set; }
+    public string? Message { get; set; }
+    public BookingReviewSummaryDto? BookingSummary { get; set; }
 }

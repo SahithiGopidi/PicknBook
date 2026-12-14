@@ -20,7 +20,10 @@ import {
 import '../../STYLES/Topbar.css';
 import '../../STYLES/Notifications.css';
 import { clearUserAuthSession, subscribeAuthSession } from "../../services/authSession";
-import { getNotificationActionPath } from "../../utils/notificationActionPath";
+import {
+  getNotificationActionPath,
+  parseReviewNotificationParams,
+} from "../../utils/notificationActionPath";
 import { formatNotificationDate } from "../../utils/formatNotificationDate";
 import {
   getNotifications,
@@ -28,6 +31,7 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
 } from "../../services/notificationsService";
+import ReviewCollectionModal from "../ReviewCollectionModal";
 import pickNBookLogo from "../../assets/images/brand/pick-n-book-logo.png";
 
 
@@ -143,6 +147,7 @@ export default function Topbar() {
   const [authProfile, setAuthProfile] = useState(() => getAuthProfile());
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [reviewModalTrip, setReviewModalTrip] = useState(null);
 
   const dropdownRef = useRef(null);
   const notificationRef = useRef(null);
@@ -238,6 +243,30 @@ export default function Topbar() {
   }, []);
 
   useEffect(() => {
+    const handleOpenReview = (event) => {
+      if (event?.detail?.bookingType && event?.detail?.bookingReference) {
+        setReviewModalTrip(event.detail);
+      }
+    };
+    window.addEventListener("openReviewModal", handleOpenReview);
+    return () => window.removeEventListener("openReviewModal", handleOpenReview);
+  }, []);
+
+  useEffect(() => {
+    if (!showB2CNotifications) return;
+    const params = new URLSearchParams(location.search);
+    if (params.get("review") !== "1") return;
+
+    const parsed = parseReviewNotificationParams({
+      type: "ReviewPrompt",
+      actionUrl: `${location.pathname}${location.search}`,
+    });
+    if (parsed) {
+      setReviewModalTrip(parsed);
+    }
+  }, [showB2CNotifications, location.pathname, location.search]);
+
+  useEffect(() => {
     const rootEl = document.getElementById("root");
     if (!rootEl) return;
 
@@ -287,10 +316,28 @@ export default function Topbar() {
         setNotificationCount((count) => Math.max(0, count - 1));
       }
       setNotificationOpen(false);
+      const reviewParams = parseReviewNotificationParams(item);
+      if (reviewParams) {
+        setReviewModalTrip(reviewParams);
+        return;
+      }
       const actionPath = getNotificationActionPath(item);
       if (actionPath) navigate(actionPath);
     } catch (error) {
       setNotificationError(error.message || "Could not mark notification as read.");
+    }
+  };
+
+  const handleCloseReviewModal = () => {
+    setReviewModalTrip(null);
+    const params = new URLSearchParams(location.search);
+    if (params.has("review")) {
+      params.delete("review");
+      params.delete("type");
+      params.delete("ref");
+      params.delete("destination");
+      const nextSearch = params.toString();
+      navigate(`${location.pathname}${nextSearch ? `?${nextSearch}` : ""}`, { replace: true });
     }
   };
 
@@ -449,19 +496,27 @@ export default function Topbar() {
                     <div className="notification-popover-state">Loading notifications...</div>
                   ) : notificationItems.length ? (
                     <div className="notification-popover-list">
-                      {notificationItems.map((item) => (
-                        <button
-                          type="button"
-                          key={item.id}
-                          className={`notification-popover-item ${item.isRead ? "" : "is-unread"}`}
-                          onClick={() => handleNotificationClick(item)}
-                        >
-                          <strong>{item.title}</strong>
-                          {!item.isRead && <span className="notification-popover-unread-label">NEW</span>}
-                          <span className="notification-popover-message">{item.message}</span>
-                          <time dateTime={item.createdAtUtc}>{formatNotificationDate(item.createdAtUtc)}</time>
-                        </button>
-                      ))}
+                      {notificationItems.map((item) => {
+                        const isReviewItem = Boolean(parseReviewNotificationParams(item));
+                        return (
+                          <button
+                            type="button"
+                            key={item.id}
+                            className={`notification-popover-item ${item.isRead ? "" : "is-unread"}`}
+                            onClick={() => handleNotificationClick(item)}
+                          >
+                            <div className="notification-popover-item-top">
+                              <strong>{item.title}</strong>
+                              {isReviewItem && (
+                                <span className="notification-popover-review-cta">Write Review</span>
+                              )}
+                            </div>
+                            {!item.isRead && <span className="notification-popover-unread-label">NEW</span>}
+                            <span className="notification-popover-message">{item.message}</span>
+                            <time dateTime={item.createdAtUtc}>{formatNotificationDate(item.createdAtUtc)}</time>
+                          </button>
+                        );
+                      })}
                     </div>
                   ) : (
                     <div className="notification-popover-state">No notifications yet.</div>
@@ -563,6 +618,14 @@ export default function Topbar() {
             </div>
           </div>
         </div>
+      )}
+
+      {showB2CNotifications && (
+        <ReviewCollectionModal
+          isOpen={Boolean(reviewModalTrip)}
+          onClose={handleCloseReviewModal}
+          tripData={reviewModalTrip}
+        />
       )}
     </div>
   );

@@ -29,7 +29,10 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
 } from "../../services/notificationsService";
-import { getNotificationActionPath } from "../../utils/notificationActionPath";
+import {
+  getNotificationActionPath,
+  parseReviewNotificationParams,
+} from "../../utils/notificationActionPath";
 import { formatNotificationDate } from "../../utils/formatNotificationDate";
 import "../../STYLES/Notifications.css";
 
@@ -197,6 +200,11 @@ export default function NotificationsPage() {
               ),
         unreadCount: item.isRead ? prev.unreadCount : Math.max(0, prev.unreadCount - 1),
       }));
+      const reviewParams = parseReviewNotificationParams(item);
+      if (reviewParams) {
+        window.dispatchEvent(new CustomEvent("openReviewModal", { detail: reviewParams }));
+        return;
+      }
       const actionPath = getNotificationActionPath(item);
       if (actionPath) navigate(actionPath);
     } catch (err) {
@@ -506,7 +514,11 @@ function NotificationCard({ item, onMarkRead }) {
 
         {/* Hover hint */}
         <div className="unc-hover-hint" aria-hidden="true">
-          {item.actionUrl ? "View details" : "Mark as read"} <ArrowRight size={11} />
+          {parseReviewNotificationParams(item)
+            ? "Write Review"
+            : item.actionUrl
+              ? "View details"
+              : "Mark as read"} <ArrowRight size={11} />
         </div>
       </div>
     </button>

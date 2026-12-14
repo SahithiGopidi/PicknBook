@@ -7827,6 +7827,14 @@ namespace PickNBook.Api.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<string>("BookingReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("BookingType")
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
                     b.Property<long?>("CategoryId")
                         .HasColumnType("bigint");
 
@@ -7874,9 +7882,16 @@ namespace PickNBook.Api.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("BookingType", "BookingReference")
+                        .IsUnique()
+                        .HasDatabaseName("IX_testimonials_BookingType_BookingReference");
 
                     b.ToTable("testimonials", (string)null);
                 });
@@ -8039,6 +8054,9 @@ namespace PickNBook.Api.Migrations
                         .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("varchar(80)");
+
+                    b.Property<DateTime?>("PassportExpiryDate")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("PassportNo")
                         .HasMaxLength(40)

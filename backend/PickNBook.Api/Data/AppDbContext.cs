@@ -330,11 +330,18 @@ namespace PickNBook.Api.Data
                       .HasDatabaseName("IX_place_search_stats_city_name_trip_type");
             });
 
-            modelBuilder.Entity<Testimonial>()
-                .HasOne(t => t.Category)
-                .WithMany()
-                .HasForeignKey(t => t.CategoryId)
-                .OnDelete(DeleteBehavior.SetNull);
+            modelBuilder.Entity<Testimonial>(entity =>
+            {
+                entity.Property(t => t.BookingType).HasMaxLength(30);
+                entity.Property(t => t.BookingReference).HasMaxLength(100);
+                entity.HasIndex(t => new { t.BookingType, t.BookingReference })
+                    .IsUnique()
+                    .HasDatabaseName("IX_testimonials_BookingType_BookingReference");
+                entity.HasOne(t => t.Category)
+                    .WithMany()
+                    .HasForeignKey(t => t.CategoryId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
 
             modelBuilder.Entity<HotelCoupon>().ToTable("hotel_coupons");
             modelBuilder.Entity<HotelCouponUsage>().ToTable("hotel_coupon_usages");
